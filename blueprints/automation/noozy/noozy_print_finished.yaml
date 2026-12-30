@@ -1,0 +1,48 @@
+# Upozornění na dotištěný tisk. Událost posílá Noozy Watcher, i když je počítač s Noozy vypnutý.
+blueprint:
+  name: Noozy - tisk hotový
+  description: >-
+    Po skončení tisku pošle upozornění s názvem a gramy. Volitelně jen u nepovedených tisků.
+    Sends a notification with the name and grams when a print ends. Optionally only for failed prints.
+  domain: automation
+  input:
+    print_event:
+      name: Tisk (Noozy Watcher)
+      description: Událost „<tiskárna> - tisk" z Noozy Watcher. / The "<printer> - print" event entity.
+      selector:
+        entity:
+          domain: event
+          integration: mqtt
+    only_failed:
+      name: Jen nepovedené / Only failed
+      default: false
+      selector:
+        boolean: {}
+    notify_actions:
+      name: Upozornění
+      description: >-
+        Co udělat - třeba oznámení do telefonu. Hotový text: {{ title }} a {{ message }} (anglicky {{ message_en }}).
+      default: []
+      selector:
+        action: {}
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: !input print_event
+    not_from: unavailable
+variables:
+  only_failed: !input only_failed
+  file: "{{ trigger.to_state.attributes.get('file') }}"
+  grams: "{{ trigger.to_state.attributes.get('grams') }}"
+  failed: "{{ trigger.to_state.attributes.get('outcome') in ['CANCELLED', 'FAILED'] }}"
+  title: "{{ 'Noozy: tisk se nepovedl' if failed else 'Noozy: tisk hotový' }}"
+  message: "{{ file }}, {{ grams }} g"
+  message_en: "{{ 'Failed' if failed else 'Finished' }}: {{ file }}, {{ grams }} g"
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.state not in ['unknown', 'unavailable'] and trigger.to_state.attributes.get('event_type') == 'print_finished' }}"
+  - condition: template
+    value_template: "{{ failed or not only_failed }}"
+actions:
+  - choose: []
+    default: !input notify_actions

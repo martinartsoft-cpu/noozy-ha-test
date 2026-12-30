@@ -1,0 +1,31 @@
+configuration:
+  language:
+    name: Entity language
+    description: "Language of the entity names in Home Assistant. Automations do not depend on it."
+  reserve_g:
+    name: Filament reserve (g)
+    description: "How many grams should be left on the spool on top, so that a print does not count as \"low filament\". Default 20 g."
+  low_g:
+    name: Running out below (g)
+    description: "A filament counts as running out when all its spools together hold less than this. Limits set in Noozy on the PC are not transferred. Default 200 g."
+  send_slots:
+    name: Send slots and spools
+    description: "Grams left on the spool in each slot."
+  send_stock:
+    name: Send stock summary
+    description: "Filaments running out, total stock and usage this month."
+  send_printers:
+    name: Send printer state
+    description: "Progress, time left, temperatures and errors. Not for Bambu printers, Home Assistant has a dedicated integration for those."
+  mqtt_host:
+    name: Custom MQTT broker - address
+    description: "Fill in only if you do not want to use MQTT from Home Assistant."
+  mqtt_port:
+    name: Custom MQTT broker - port
+    description: "Default 1883."
+  mqtt_user:
+    name: Custom MQTT broker - user
+    description: "Empty = no login."
+  mqtt_password:
+    name: Custom MQTT broker - password
+    description: "Stored in the add-on configuration in Home Assistant."

@@ -1,0 +1,31 @@
+configuration:
+  language:
+    name: Jazyk entit
+    description: "V jakém jazyce se jmenují entity v Home Assistantu. Automatizace na jazyce nestojí."
+  reserve_g:
+    name: Rezerva filamentu (g)
+    description: "Kolik gramů má na cívce zbýt navíc, aby tisk neplatil za „málo filamentu“. Výchozí 20 g."
+  low_g:
+    name: Dochází pod (g)
+    description: "Filament se počítá mezi docházející, když ho na všech cívkách dohromady zbývá míň. Limity nastavené v Noozy na PC se sem nepřenáší. Výchozí 200 g."
+  send_slots:
+    name: Posílat sloty a cívky
+    description: "Zbytek na cívce v každém slotu."
+  send_stock:
+    name: Posílat souhrn skladu
+    description: "Docházející filamenty, sklad celkem a spotřeba tento měsíc."
+  send_printers:
+    name: Posílat stav tiskáren
+    description: "Průběh, zbývající čas, teploty a chyba. Netýká se tiskáren Bambu, pro ty má Home Assistant vlastní integraci."
+  mqtt_host:
+    name: Vlastní MQTT broker - adresa
+    description: "Vyplň, jen když nechceš použít MQTT z Home Assistantu."
+  mqtt_port:
+    name: Vlastní MQTT broker - port
+    description: "Výchozí 1883."
+  mqtt_user:
+    name: Vlastní MQTT broker - jméno
+    description: "Prázdné = bez přihlášení."
+  mqtt_password:
+    name: Vlastní MQTT broker - heslo
+    description: "Ukládá se v nastavení doplňku v Home Assistantu."

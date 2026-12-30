@@ -1,0 +1,62 @@
+# Upozornění, když na právě spuštěný tisk nestačí filament. Volitelně tisk pozastaví.
+# Watcher sám tiskárnu nepozastaví, to dělá až tahle automatizace, a jen u zvážené cívky.
+blueprint:
+  name: Noozy - málo filamentu před tiskem
+  description: >-
+    Když Noozy Watcher zjistí, že na právě spuštěný tisk nestačí filament, pošle upozornění a volitelně tisk pozastaví
+    (jen u cívky se zváženým zbytkem). When Noozy Watcher finds the filament is not enough for the print that just
+    started, it sends a notification and optionally pauses the print (only for a weighed spool).
+  domain: automation
+  input:
+    short_sensor:
+      name: Málo filamentu (Noozy Watcher)
+      description: Binární senzor „<tiskárna> - málo filamentu" z Noozy Watcher.
+      selector:
+        entity:
+          domain: binary_sensor
+          integration: mqtt
+    notify_actions:
+      name: Upozornění
+      description: >-
+        Co udělat - třeba oznámení do telefonu (notify.mobile_app_…). Hotový text je v proměnných: do názvu vlož
+        {{ title }}, do zprávy {{ message }} (anglicky {{ message_en }}). / Ready-made text is in the variables above.
+      default: []
+      selector:
+        action: {}
+    pause_buttons:
+      name: Tlačítko pauzy (volitelné)
+      description: >-
+        Tlačítko pauzy tiskárny, např. z integrace Bambu Lab. Prázdné = jen upozornit. Bambu s novějším firmwarem
+        pustí ovládání z HA jen v režimu LAN Only se zapnutým Developer Mode. / Newer Bambu firmware accepts control
+        from HA only in LAN Only mode with Developer Mode on.
+      default: []
+      selector:
+        entity:
+          domain: button
+          multiple: true
+mode: single
+triggers:
+  - trigger: state
+    entity_id: !input short_sensor
+    to: "on"
+variables:
+  pause_buttons: !input pause_buttons
+  sensor: !input short_sensor
+  missing: >-
+    {% set ns = namespace(out=[]) %}
+    {% for f in state_attr(sensor, 'filaments') or [] if f.available_g + f.backup_g < f.needed_g + (state_attr(sensor, 'reserve_g') or 0) %}
+    {% set ns.out = ns.out + [f.filament ~ ': ' ~ f.needed_g ~ ' g / ' ~ (f.available_g + f.backup_g) ~ ' g'] %}
+    {% endfor %}{{ ns.out | join(', ') }}
+  title: "Noozy: málo filamentu"
+  message: "Na tisk {{ state_attr(sensor, 'file') }} nestačí filament (potřeba / zbývá): {{ missing }}"
+  message_en: "Not enough filament for {{ state_attr(sensor, 'file') }} (needed / left): {{ missing }}"
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ pause_buttons | length > 0 and state_attr(sensor, 'pause_recommended') == true }}"
+    then:
+      - action: button.press
+        target:
+          entity_id: !input pause_buttons
+  - choose: []
+    default: !input notify_actions

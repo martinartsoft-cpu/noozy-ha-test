@@ -1,0 +1,52 @@
+# Připomene tisky, které v Noozy čekají na odečet. Odečíst je jde jen v Noozy, Home Assistant nic neodečítá.
+blueprint:
+  name: Noozy - tisky čekají na odečet
+  description: >-
+    V nastavený čas připomene, že v Noozy čekají tisky na odečet. Když nic nečeká, neudělá nic.
+    Reminds you at a set time that prints are waiting to be deducted in Noozy. Does nothing when none are waiting.
+  domain: automation
+  input:
+    waiting_sensor:
+      name: Tisky k odečtu (Noozy Watcher)
+      description: Senzor „Tisky k odečtu" z Noozy Watcher. / The "Prints to deduct" sensor.
+      selector:
+        entity:
+          domain: sensor
+          integration: mqtt
+    at:
+      name: Kdy připomenout / Time
+      default: "19:00:00"
+      selector:
+        time: {}
+    minimum:
+      name: Od kolika tisků / Minimum prints
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 50
+          mode: box
+    notify_actions:
+      name: Upozornění
+      description: >-
+        Co udělat - třeba oznámení do telefonu. Hotový text: {{ title }} a {{ message }} (anglicky {{ message_en }}).
+      default: []
+      selector:
+        action: {}
+mode: single
+triggers:
+  - trigger: time
+    at: !input at
+variables:
+  sensor: !input waiting_sensor
+  minimum: !input minimum
+  count: "{{ states(sensor) | int(0) }}"
+  title: "Noozy: tisky k odečtu"
+  message: "Na odečet v Noozy čeká tisků: {{ count }}"
+  message_en: "Prints waiting to be deducted in Noozy: {{ count }}"
+conditions:
+  - condition: template
+    value_template: "{{ states(sensor) | int(0) >= minimum | int(1) }}"
+actions:
+  - choose: []
+    default: !input notify_actions

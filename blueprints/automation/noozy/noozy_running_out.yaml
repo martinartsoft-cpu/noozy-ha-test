@@ -1,0 +1,43 @@
+# Upozornění, když přibude docházející filament. Hranici v gramech nastavuje doplněk (Dochází pod).
+blueprint:
+  name: Noozy - dochází filament
+  description: >-
+    Když na skladě přibude docházející filament, pošle seznam toho, co dochází.
+    When another filament starts running out, sends the list of what is low.
+  domain: automation
+  input:
+    low_sensor:
+      name: Dochází filament (Noozy Watcher)
+      description: Senzor „Dochází filament" z Noozy Watcher. / The "Filament running out" sensor.
+      selector:
+        entity:
+          domain: sensor
+          integration: mqtt
+    notify_actions:
+      name: Upozornění
+      description: >-
+        Co udělat - třeba oznámení do telefonu. Hotový text: {{ title }} a {{ message }} (anglicky {{ message_en }}).
+      default: []
+      selector:
+        action: {}
+mode: single
+triggers:
+  - trigger: state
+    entity_id: !input low_sensor
+# Jen když počet stoupl. Po restartu HA nebo Watcheru jde hodnota z „nedostupné" a poslat by se nemělo nic.
+conditions:
+  - condition: template
+    value_template: "{{ trigger.from_state is not none and trigger.to_state is not none and trigger.from_state.state | int(-1) >= 0 and trigger.to_state.state | int(-1) > trigger.from_state.state | int(-1) }}"
+actions:
+  # Seznam je v atributech, ty chodí o chvilku později než počet.
+  - delay: "00:00:05"
+  - variables:
+      sensor: !input low_sensor
+      list: >-
+        {% set ns = namespace(out=[]) %}
+        {% for f in state_attr(sensor, 'filaments') or [] %}{% set ns.out = ns.out + [f.filament ~ ' (' ~ f.remaining_g ~ ' g)'] %}{% endfor %}{{ ns.out | join(', ') }}
+      title: "Noozy: dochází filament"
+      message: "Dochází: {{ list }}"
+      message_en: "Running out: {{ list }}"
+  - choose: []
+    default: !input notify_actions
