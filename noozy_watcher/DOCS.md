@@ -57,15 +57,16 @@ Automatizace → Blueprinty → Importovat blueprint a adresa souboru `blueprint
 
 Když má tiskárna chytrou zásuvku, kterou znáš z Home Assistantu, Watcher z ní umí číst spotřebu a vypínat ji.
 
-1. Otevři stránku Watcheru, část Zásuvky.
-2. U tiskárny vyber zásuvku, která měří spotřebu. Můžeš přidat i čidlo teploty a vlhkosti v okolí. Když se zásuvka
+1. Otevři stránku Watcheru a na kartě tiskárny klepni na Přiřadit zásuvku.
+2. Klepni na zásuvku tiskárny. U každé vidíš, kolik zrovna odebírá, takže zapnutou tiskárnu poznáš. Můžeš přidat i čidlo teploty a vlhkosti v okolí. Když se zásuvka
    v seznamu nenajde správně, ulož nejbližší a oprav ji přes Vybrat ručně.
 3. Zásuvku bez tiskárny (odsávání, sušička) přidej s vlastním názvem, započítá se do spotřeby dílny.
 
 Cenu dopočítá Noozy podle svého nastavení ceny za kWh. Naměřená spotřeba tisku se počítá z přírůstku počítadla
 zásuvky, po výpadku Watcheru si ji doplní z historie Home Assistantu.
 
-Vypnutí po tisku, mez příkonu a dobu bez práce nastavíš v Noozy v počítači v detailu tiskárny. Události u `<tiskárna> - tisk`
+Vypínání nastavíš v Noozy na PC nebo v telefonu u tiskárny přes Nastavit hlídání: po dotištění, po zadaném počtu hodin
+bez práce, a mez příkonu. Vypíná Watcher, takže PC může být vypnuté, a vždy až po vychladnutí. Události u `<tiskárna> - tisk`
 pro vlastní automatizace: `plug_heating` (topí, i když netiskne), `plug_lost` (zásuvka během tisku přestala odpovídat),
 `plug_overload` (příkon nad mezí), `plug_idle` (stojí zapnutá moc dlouho), `plug_not_cooled` (do hodiny nevychladla,
 zůstala zapnutá) a `plug_turned_off` (Watcher ji vypnul).
@@ -151,15 +152,16 @@ Import it via Settings → Automations → Blueprints → Import blueprint with 
 
 If your printer runs from a smart plug you already have in Home Assistant, the Watcher can read its consumption and switch it.
 
-1. Open the Watcher page, section Plugs.
-2. Pick a plug with energy metering for the printer. You can add an ambient temperature and humidity sensor too. If the
+1. Open the Watcher page and click Assign a plug on the printer's card.
+2. Click the printer's plug. Each one shows its current draw, so a printer that is on is easy to tell. You can add an ambient temperature and humidity sensor too. If the
    right plug isn't listed properly, save the closest one and correct it under Select manually.
 3. Add a plug without a printer (fume extraction, filament dryer) under its own name to count it towards the workshop.
 
 Noozy turns kWh into money using the price per kWh in its settings. The energy of a print is the increase of the plug's
 meter; after a Watcher outage it is filled in from the Home Assistant history.
 
-Set turning off after a print, the power limit and the idle time in Noozy on the PC, in the printer detail. Events of
+Set turning off in Noozy on the PC or phone, at the printer under Set up monitoring: after a print, after a number of idle
+hours, and the power limit. The Watcher does the switching, so the PC can be off, and always after cooling down. Events of
 `<printer> - print` for your automations: `plug_heating` (heating while not printing), `plug_lost` (the plug stopped responding
 during a print), `plug_overload` (power above the limit), `plug_idle` (on for too long), `plug_not_cooled` (still hot after an
 hour, left on) and `plug_turned_off` (the Watcher turned it off).

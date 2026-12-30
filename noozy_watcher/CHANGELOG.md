@@ -1,3 +1,11 @@
+# 1.0.15
+
+- Nová stránka Watcheru: tiskárny jako karty se stavem, průběhem tisku, teplotami a cívkami. Zásuvku přiřadíš přímo
+  u tiskárny klepnutím na dlaždici, na které je vidět, kolik zrovna odebírá.
+- Tiskárna se umí vypnout i po delší nečinnosti, nejen po dotištění. Zapíná se v Noozy u tiskárny (Nastavit hlídání,
+  Vypínat tiskárnu sama) a funguje i při vypnutém PC. Vypne se až po vychladnutí.
+- Záznam má vlastní stránku.
+
 # 1.0.14
 
 - Zásuvky: na stránce Watcheru přiřadíš tiskárně chytrou zásuvku, která měří spotřebu, a čidlo teploty a vlhkosti. Noozy
