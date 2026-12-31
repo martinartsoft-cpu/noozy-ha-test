@@ -1,3 +1,7 @@
+# 1.0.16
+
+- Předává mezi PC a telefonem i plán tisku, který sis na PC poskládal sám.
+
 # 1.0.15
 
 - Nová stránka Watcheru: tiskárny jako karty se stavem, průběhem tisku, teplotami a cívkami. Zásuvku přiřadíš přímo
